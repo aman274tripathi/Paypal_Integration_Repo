@@ -55,8 +55,12 @@ public class TokenService {
 		MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
 		body.add(Constant.GRANT_TYPE, Constant.CLIENT_CREDENTIALS);
 
- 		HttpRequest httpRequest = HttpRequest.builder().httpMethod(HttpMethod.POST).url(paypalOAuthUrl)
-				.httpHeaders(ourCustomHeaders).body(body).build();
+ 		HttpRequest httpRequest = HttpRequest.builder()
+ 				.httpMethod(HttpMethod.POST)
+ 				.url(paypalOAuthUrl)
+				.httpHeaders(ourCustomHeaders)
+				.body(body)
+				.build();
 
 		String paypalOAuthResponseJson = httpServicceEngine.makehttpcall(httpRequest);
 		log.info("Received response from HttpServicceEngine: {}", paypalOAuthResponseJson);
