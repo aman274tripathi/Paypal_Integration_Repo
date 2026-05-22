@@ -2,10 +2,15 @@ package com.hulkhiretech.payments.service.impl;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.hulkhiretech.payments.constant.ErrorCodeEnum;
+import com.hulkhiretech.payments.exception.PaypalProviderException;
 import com.hulkhiretech.payments.http.HttpRequest;
 import com.hulkhiretech.payments.http.HttpServicceEngine;
+import com.hulkhiretech.payments.paypal.PaypalErrorResponse;
 import com.hulkhiretech.payments.paypal.createorder.res.Link;
 import com.hulkhiretech.payments.paypal.createorder.res.PPOrderResponse;
 import com.hulkhiretech.payments.pojo.CreateOrderReq;
@@ -13,6 +18,7 @@ import com.hulkhiretech.payments.pojo.OrderRes;
 import com.hulkhiretech.payments.service.TokenService;
 import com.hulkhiretech.payments.service.helper.CreateOrderHelper;
 import com.hulkhiretech.payments.service.interfaces.OrderService;
+import com.hulkhiretech.payments.util.ErrorUtil;
 import com.hulkhiretech.payments.util.JsonUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -41,10 +47,12 @@ public class OrderServiceImpl implements OrderService {
 
 		HttpRequest httpRequest = createOrderHelper.prepareCreateOrderReq(createOrderReq, accessToken);
 
-		String httpResponse = httpServicceEngine.makehttpcall(httpRequest);
+		ResponseEntity<String> httpResponse = httpServicceEngine.makehttpcall(httpRequest);
 		log.info("httpServicceEngine httpResponse: {}", httpResponse);
 
-		PPOrderResponse responseObj = jsonUtil.fromJson(httpResponse, PPOrderResponse.class);
+		PPOrderResponse responseObj =createOrderHelper.processHttpResponse(httpResponse);
+		
+		
 		log.info("Parsed PPOrderResponse: {}", responseObj);
 		
 		OrderRes orderRes = new OrderRes();
@@ -63,7 +71,7 @@ public class OrderServiceImpl implements OrderService {
 		log.info("Prepared OrderRes: {}", orderRes);
 		
 
-		return orderRes;
+		return orderRes ;
 	}
 
 	
@@ -73,4 +81,10 @@ public class OrderServiceImpl implements OrderService {
 		// TODO Auto-generated method stub
 		return null;
 	}
+	
 }
+
+	 
+	
+	
+

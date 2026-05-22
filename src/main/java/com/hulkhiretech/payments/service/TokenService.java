@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -62,11 +63,11 @@ public class TokenService {
 				.body(body)
 				.build();
 
-		String paypalOAuthResponseJson = httpServicceEngine.makehttpcall(httpRequest);
+		ResponseEntity<String> paypalOAuthResponseJson = httpServicceEngine.makehttpcall(httpRequest);
 		log.info("Received response from HttpServicceEngine: {}", paypalOAuthResponseJson);
 
 		try {
-			PaypalAuthResponse response = objectMapper.readValue(paypalOAuthResponseJson, PaypalAuthResponse.class);
+			PaypalAuthResponse response = objectMapper.readValue(paypalOAuthResponseJson.getBody(), PaypalAuthResponse.class);
 
 			accessToken = response.getAccessToken();
 			log.info("Parsed Access Token: {}", accessToken);
